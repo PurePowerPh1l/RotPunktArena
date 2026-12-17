@@ -40,6 +40,7 @@ const INSPECT_ZOOM_STEP = 1.18;
 
 export type FaceLabelMode = "off" | "index" | "value";
 export type ScoreDisplayMode = "punkte" | "teiler";
+export type FaceLabelScope = "recent" | "highlighted";
 
 type Props = {
   shots: UiShot[];
@@ -56,6 +57,12 @@ type Props = {
   labelMode?: FaceLabelMode;
   /** Which metric to show when labelMode is "value". */
   displayMode?: ScoreDisplayMode;
+  /**
+   * "recent": label the latest shots (default).
+   * "highlighted": only last / best / focused shot — calmer live face,
+   * avoids stacked pills in the 10-ring.
+   */
+  labelScope?: FaceLabelScope;
   /**
    * Multiplier on auto-fit scale (prefs: calm/auto/aggressive).
    * 1 = unchanged fitFaceScale.
@@ -116,6 +123,7 @@ export function TargetFace({
   onAimClick,
   interactive,
   labelMode = "value",
+  labelScope = "recent",
   displayMode = "punkte",
   fitMultiplier = 1,
   allowInspect = false,
@@ -150,13 +158,13 @@ export function TargetFace({
         const active = last?.shotIndex === s.shotIndex;
         const isBest = best != null && best.shotIndex === s.shotIndex;
         const focused = focusShot != null && focusShot === s.shotIndex;
+        const highlighted = active || isBest || focused;
+        const recent =
+          s.shotIndex > shots.length - (dense ? 6 : 10) ||
+          (!dense && shots.length <= 14);
         const showLabel =
           labelMode !== "off" &&
-          (active ||
-            isBest ||
-            focused ||
-            s.shotIndex > shots.length - (dense ? 6 : 10) ||
-            (!dense && shots.length <= 14));
+          (highlighted || (labelScope === "recent" && recent));
         const text =
           labelMode === "index"
             ? String(s.shotIndex)
@@ -175,7 +183,7 @@ export function TargetFace({
           text,
         };
       }),
-    [shots, last, best, focusShot, dense, labelMode, displayMode],
+    [shots, last, best, focusShot, dense, labelMode, labelScope, displayMode],
   );
 
   // Non-passive wheel so we can prevent page scroll while inspecting.

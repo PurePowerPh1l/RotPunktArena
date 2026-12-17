@@ -48,13 +48,36 @@ export function ShotList({
     } catch (e) { if (request.current === token) setError(String(e)); }
     finally { if (request.current === token) setBusy(false); }
   };
-  const end = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const selectable = Boolean(onFocusShot) && page == null;
 
+  /* The list is its own scrollport: follow the newest row without moving
+     the score header (scrollIntoView would also scroll .score-col).
+     Stays pinned while the column resizes, unless the user scrolled up. */
+  const pinnedToEnd = useRef(true);
+  const hasRows = visible.length > 0;
+
   useEffect(() => {
-    /* .score-col is the only scrollport — nearest keeps ceremony visible when possible */
-    end.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    pinnedToEnd.current = true;
+    const el = listRef.current;
+    el?.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   }, [shots.length, last?.shotIndex]);
+
+  useEffect(() => {
+    const el = listRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => {
+      if (pinnedToEnd.current) el.scrollTop = el.scrollHeight;
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasRows]);
+
+  const onListScroll = () => {
+    const el = listRef.current;
+    if (!el) return;
+    pinnedToEnd.current = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
+  };
 
   if (visible.length === 0) {
     return (
@@ -87,7 +110,13 @@ export function ShotList({
         <span>{visible[0]?.shotIndex}–{visible[visible.length - 1]?.shotIndex}</span>
       </div> : null}
       {error ? <p role="alert">{error}</p> : null}
-      <div className="shot-list" tabIndex={0} aria-label="Frühere Schüsse">
+      <div
+        ref={listRef}
+        className="shot-list"
+        tabIndex={0}
+        aria-label="Frühere Schüsse"
+        onScroll={onListScroll}
+      >
         <table>
           <thead>
             <tr>
@@ -153,7 +182,6 @@ export function ShotList({
             })}
           </tbody>
         </table>
-        <div ref={end} aria-hidden />
       </div>
     </div>
   );
