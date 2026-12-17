@@ -357,10 +357,16 @@ html[data-color-scheme="light"] .live-link.is-expanded {
   container-name: score;
 }
 
+/* One line (label · name): the name is also in the controls below, so the
+   card stays a compact header instead of a second big shooter block. */
 .shooter {
   --shooter-accent: var(--accent);
-  margin: 0 0 0.55rem;
-  padding: 0.55rem 0.75rem 0.55rem 0.8rem;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.6rem;
+  margin: 0 0 0.45rem;
+  padding: 0.4rem 0.75rem 0.4rem 0.8rem;
   color: var(--ink);
   font-size: 1.05rem;
   font-weight: 600;
@@ -388,7 +394,7 @@ html[data-color-scheme="light"] .live-link.is-expanded {
   display: flex;
   align-items: center;
   gap: 0.35rem;
-  margin-bottom: 0.2rem;
+  margin-bottom: 0;
   color: color-mix(in srgb, var(--shooter-accent) 55%, var(--muted));
   font-size: 0.72rem;
   font-weight: 650;

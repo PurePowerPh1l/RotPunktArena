@@ -29,15 +29,19 @@
 
 .shot-list-wrap {
   margin-top: 0.65rem;
-  /* Natural height from rows — column (.score-col) is the only scrollport */
-  flex: 0 0 auto;
+  /* Takes the remaining column height and scrolls its rows itself, so the
+     big last-shot value above never scrolls out of view (1280×720, 10+ shots).
+     Grows only to its rows, shrinks down to min-height when space is short.
+     .score-col keeps overflow:auto only as fallback below min-height. */
+  flex: 0 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
   border: 1px solid var(--panel-border);
   border-radius: var(--radius-sm);
   background: var(--panel-inset);
-  overflow: visible;
+  min-height: 7.5rem;
+  overflow: hidden;
 }
 
 .shot-list-wrap.empty {
@@ -87,10 +91,11 @@
 }
 
 .shot-list {
-  flex: 0 0 auto;
+  flex: 1 1 auto;
   min-height: 0;
   max-height: none;
-  overflow: visible;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 /* Sticky table headers must not use collapsed borders:
@@ -504,11 +509,16 @@
 .train-arena-strip {
   flex: 1 1 100%;
   min-width: 0;
-  padding: 0.45rem 0.15rem 0.1rem;
+  padding: 0.35rem 0.15rem 0;
   border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 
+/* One row (tabs · bar · meta) keeps the Arena controls short. */
 .train-arena-strip-swap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.75rem;
   animation: train-arena-strip-in 0.22s var(--ease-out-expo) both;
 }
 
@@ -536,7 +546,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.35rem 0.5rem;
-  margin-bottom: 0.35rem;
+  margin-bottom: 0;
 }
 
 .train-arena-strip-tab,
@@ -569,13 +579,14 @@
 }
 
 .train-arena-strip-rival {
-  margin-left: auto;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   font-size: 0.65rem;
 }
 
 .train-arena-strip-track {
+  flex: 1 1 8rem;
+  min-width: 6rem;
   height: 5px;
   border-radius: 3px;
   background: rgba(255, 255, 255, 0.08);
@@ -590,7 +601,7 @@
 }
 
 .train-arena-strip-meta {
-  margin: 0.3rem 0 0;
+  margin: 0;
   font-size: 0.7rem;
   color: var(--muted);
   line-height: 1.3;

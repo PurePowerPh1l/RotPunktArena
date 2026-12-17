@@ -514,6 +514,7 @@ export function LiveStandView({
               interactive={mouseAimActive}
               onAimClick={(x, y) => void live.fireAt(x, y)}
               labelMode="value"
+              labelScope="highlighted"
               displayMode={displayMode}
               fitMultiplier={fitMult}
               allowInspect={canInspect}
