@@ -988,10 +988,15 @@ mod rule_tests {
             .unwrap();
         db.ingest_raw_frame(&session.id, &frame, "test", None)
             .unwrap();
-        db.conn.execute_batch("ALTER TABLE sessions DROP COLUMN rules_json;
-            ALTER TABLE sessions DROP COLUMN rules_origin; DELETE FROM schema_migrations WHERE version=18;
-            UPDATE competitions SET tenths_enabled=0;").unwrap();
-        db.migrate().unwrap();
+        db.conn
+            .execute_batch(
+                "ALTER TABLE sessions DROP COLUMN rules_json;
+            ALTER TABLE sessions DROP COLUMN rules_origin;
+            UPDATE competitions SET tenths_enabled=0;",
+            )
+            .unwrap();
+        // Re-run only the v18 rule snapshot; later migrations stay applied.
+        crate::db::migrate::migrate_v18_session_rules(&db.conn).unwrap();
         let (origin, score): (String, f64) = db.conn.query_row(
             "SELECT rules_origin, (SELECT score FROM shots WHERE session_id=s.id LIMIT 1) FROM sessions s WHERE id=?1",
             [&session.id], |r| Ok((r.get(0)?, r.get(1)?))).unwrap();

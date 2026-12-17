@@ -199,7 +199,7 @@ const MIGRATIONS: &[Migration] = &[
     },
 ];
 
-fn migrate_v18_session_rules(conn: &Connection) -> Result<(), String> {
+pub(super) fn migrate_v18_session_rules(conn: &Connection) -> Result<(), String> {
     conn.execute_batch(
         "ALTER TABLE sessions ADD COLUMN rules_json TEXT;
         ALTER TABLE sessions ADD COLUMN rules_origin TEXT NOT NULL DEFAULT 'legacy_current';",
@@ -856,7 +856,7 @@ mod tests {
                 r.get(0)
             })
             .unwrap();
-        assert_eq!(v, 18);
+        assert_eq!(v, MIGRATIONS.last().unwrap().version);
         assert!(table_has_column(&conn, "events", "sequence"));
         assert!(table_has_column(&conn, "sessions", "next_sequence"));
         assert!(table_has_column(&conn, "sessions", "competition_id"));
@@ -924,7 +924,6 @@ mod tests {
             );
             INSERT INTO schema_migrations VALUES (1, 'legacy', '2020-01-01T00:00:00Z');
             INSERT INTO schema_migrations VALUES (2, 'legacy', '2020-01-01T00:00:00Z');
-            INSERT INTO schema_migrations VALUES (3, 'legacy', '2020-01-01T00:00:00Z');
             "#,
         )
         .unwrap();

@@ -14,7 +14,9 @@ use serde::Serialize;
 use std::cell::RefCell;
 
 #[cfg(test)]
-use std::io::Write;
+use std::fs::OpenOptions;
+#[cfg(test)]
+use std::io::{BufWriter, Write};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{sync_channel, Receiver, SyncSender, TrySendError};
 use std::sync::OnceLock;
