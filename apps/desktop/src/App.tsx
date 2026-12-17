@@ -7,6 +7,7 @@ import { AppTopBar } from "./components/AppTopBar";
 import type { AppView } from "./components/appNav";
 import type { ShooterValue } from "./components/ShooterAutocomplete";
 import { DevPanel } from "./components/DevPanel";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 import { RecoveryGate } from "./components/RecoveryGate";
 import { SettingsSheet } from "./components/SettingsSheet";
 import { UpdateProgressSheet } from "./components/UpdateProgressSheet";
@@ -297,6 +298,7 @@ export default function App() {
           aria-hidden={view !== "live"}
           inert={view !== "live"}
         >
+          <ErrorBoundary area="Arena">
           <LiveStandView
             trainingShooter={trainingShooter}
             onTrainingShooterChange={setTrainingShooter}
@@ -326,8 +328,10 @@ export default function App() {
               onUpdatePrefs: uiPrefs.updatePrefs,
             }}
           />
+          </ErrorBoundary>
         </div>
         {view === "bureau" ? (
+          <ErrorBoundary area="Verwaltung">
           <BureauView
             adminMode={isAdminModeEnabled}
             selectedCompetitionId={bureauCompetitionId}
@@ -343,12 +347,16 @@ export default function App() {
               changeView("live");
             }}
           />
+          </ErrorBoundary>
         ) : null}
         {view === "history" ? (
-          <TrainingHistoryView defaultShooter={trainingShooter} />
+          <ErrorBoundary area="Statistik">
+            <TrainingHistoryView defaultShooter={trainingShooter} />
+          </ErrorBoundary>
         ) : null}
       </div>
 
+      <ErrorBoundary area="Einstellungen" compact>
       <SettingsSheet
         open={isSettingsSheetOpen}
         onClose={() => setSettingsSheetOpen(false)}
@@ -370,11 +378,13 @@ export default function App() {
           window.location.reload();
         }}
       />
+      </ErrorBoundary>
 
       <AdminAuthSheet
         stackedSecondary={isSettingsSheetOpen || isDeveloperSheetOpen}
       />
 
+      <ErrorBoundary area="Entwickler-Panel" compact>
       <DevPanel
         open={isDeveloperSheetOpen}
         onClose={() => setDeveloperSheetOpen(false)}
@@ -385,6 +395,7 @@ export default function App() {
         onAdminTestUnlockChange={setAdminUnlockedForTests}
         stackedSecondary={isSettingsSheetOpen && isDeveloperSheetOpen}
       />
+      </ErrorBoundary>
     </div>
     </AppUpdateProvider>
   );
